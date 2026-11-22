@@ -1,8 +1,8 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, getDoc, getDocs, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { startPc } from './pc.js?v=15';
-import { startMusic } from './music.js?v=15';
+import { startPc } from './pc.js?v=16';
+import { startMusic } from './music.js?v=16';
 
 const app = initializeApp({
   apiKey: 'AIzaSyBvW_D77a2k3moCWtZMEREDh9dFdGXG0mM',
@@ -414,7 +414,9 @@ window.naelbarSync = {
   async pull() {
     await ready;
     if (!user) return { signedIn: false, events: [], notes: [] };
-    return { signedIn: true, ...(await fetchAll()) };
+    // La raison arrive dans le journal de connexion de naelbar.
+    try { return { signedIn: true, ...(await fetchAll()) }; }
+    catch (e) { nlog('lecture du compte impossible: ' + (e && (e.code || e.message) || e)); throw e; }
   },
   async push({ events: ie = [], notes: inn = [], courses: ic = null, styles: is = null } = {}) {
     await ready;
