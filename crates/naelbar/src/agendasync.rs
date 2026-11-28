@@ -283,9 +283,15 @@ fn account_path() -> Option<PathBuf> {
 }
 
 fn remember_account(signed_in: bool) {
+    let changed = self::signed_in() != Some(signed_in);
     if let Some(p) = account_path() {
         let _ = std::fs::create_dir_all(p.parent().unwrap_or(&p));
         let _ = std::fs::write(p, if signed_in { "1" } else { "0" });
+    }
+    // The phone link's page signed in or out with the old account: it
+    // reloads to follow, otherwise the phone finds no PC.
+    if changed {
+        crate::phone::reload_link();
     }
 }
 

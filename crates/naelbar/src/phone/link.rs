@@ -356,6 +356,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             send_ytm_room();
             LRESULT(0)
         }
+        super::WM_RELOAD_LINK => {
+            if let Some(wv) = controller().and_then(|c| unsafe { c.CoreWebView2() }.ok()) {
+                let _ = unsafe { wv.Navigate(PAGE_URL) };
+            }
+            LRESULT(0)
+        }
         WM_CLOSE => {
             unsafe { PostQuitMessage(0) };
             LRESULT(0)

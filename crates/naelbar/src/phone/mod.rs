@@ -33,6 +33,20 @@ pub fn ytm_room_path() -> Option<std::path::PathBuf> {
     std::env::var_os("LOCALAPPDATA").map(|d| std::path::PathBuf::from(d).join("naelbar").join("ytm-room"))
 }
 
+/// Posted to the helper's window when the account signed in or out.
+pub const WM_RELOAD_LINK: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 73;
+
+/// Has the phone link's page reload, to pick up a sign-in or sign-out.
+pub fn reload_link() {
+    use windows::Win32::Foundation::{LPARAM, WPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, PostMessageW};
+    unsafe {
+        if let Ok(h) = FindWindowW(windows::core::w!("naelbar.phonelink"), windows::core::w!("naelbar phone link")) {
+            let _ = PostMessageW(Some(h), WM_RELOAD_LINK, WPARAM(0), LPARAM(0));
+        }
+    }
+}
+
 /// Keeps the room of the YouTube Music remote and tells the helper, which
 /// files it in the account for the phone's Music tab.
 pub fn share_ytm_room(room: &str) {
