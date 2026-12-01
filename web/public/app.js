@@ -1,8 +1,8 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { initializeAuth, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, getDoc, getDocs, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { startPc } from './pc.js?v=16';
-import { startMusic } from './music.js?v=16';
+import { startPc } from './pc.js?v=17';
+import { startMusic } from './music.js?v=17';
 
 const app = initializeApp({
   apiKey: 'AIzaSyBvW_D77a2k3moCWtZMEREDh9dFdGXG0mM',
@@ -12,9 +12,11 @@ const app = initializeApp({
   messagingSenderId: '778992065062',
   appId: '1:778992065062:web:4fae63ce0cd8d7771364e7'
 });
-const auth = getAuth(app);
-// La connexion reste sur l'appareil : une seule fois.
-setPersistence(auth, browserLocalPersistence).catch(() => {});
+// La connexion reste sur l'appareil, et à un seul endroit. Sur le PC,
+// plusieurs pages du site tournent en même temps (synchro, lien téléphone) :
+// si chacune déplaçait la session d'un stockage à l'autre au démarrage, l'une
+// pouvait voir la session disparaître et se croire déconnectée.
+const auth = initializeAuth(app, { persistence: browserLocalPersistence, popupRedirectResolver: browserPopupRedirectResolver });
 const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 
 const $ = id => document.getElementById(id);

@@ -289,8 +289,10 @@ fn remember_account(signed_in: bool) {
         let _ = std::fs::write(p, if signed_in { "1" } else { "0" });
     }
     // The phone link's page signed in or out with the old account: it
-    // reloads to follow, otherwise the phone finds no PC.
-    if changed {
+    // reloads to follow, otherwise the phone finds no PC. Always after an
+    // explicit sign-in or sign-out: the page may have lost the session on
+    // its own while this file still said signed in.
+    if changed || LOGIN.get() || LOGOUT.get() {
         crate::phone::reload_link();
     }
 }
