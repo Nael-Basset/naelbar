@@ -785,6 +785,17 @@ impl App {
                 self.dirty = true;
                 Some(0)
             }
+            crate::phone::WM_LINK_SIGNED_OUT if hwnd == self.ctrl => {
+                self.state.apply(Event::Notification(nb_core::Notification {
+                    source: "naelbar".into(),
+                    title: "Compte Google déconnecté".into(),
+                    body: "Le téléphone ne trouvera pas le PC : reconnecte-toi dans Paramètres, Téléphone.".into(),
+                    received_at_ms: unix_ms(),
+                    app_id: String::new(),
+                }));
+                self.dirty = true;
+                Some(0)
+            }
             crate::updater::WM_UPDATE_NOW if hwnd == self.ctrl => {
                 crate::updater::check_now();
                 Some(0)

@@ -125,6 +125,11 @@ function phoneRole({ db, uid, ui: { $, el } }) {
   const offerRef = doc(db, 'users', uid, 'rtc', 'offer');
   const answerRef = doc(db, 'users', uid, 'rtc', 'answer');
   let pc = null, input = null, files = null, state = 'idle', unsubAnswer = null, timer = 0;
+  // Une tentative peut échouer pour rien (adresse du PC qui ne répond pas
+  // la première fois) : deux nouveaux essais d'eux-mêmes, puis on attend
+  // l'utilisateur (onglet, retour sur la page, réseau).
+  let autoTries = 0;
+  const retrySoon = () => { if (autoTries < 2) { autoTries++; setTimeout(() => { if (state === 'off') connect(); }, 2000); } };
 
   const tabBtn = document.querySelector('.tabs button[data-tab="pc"]');
   function setState(s, why = '') {
@@ -142,7 +147,7 @@ function phoneRole({ db, uid, ui: { $, el } }) {
   }
   const retryBtn = el('button', 'ghost', 'Réessayer');
   retryBtn.style.marginTop = '10px';
-  retryBtn.onclick = () => connect();
+  retryBtn.onclick = () => { autoTries = 0; connect(); };
   $('pc-locked').append(retryBtn);
 
   function teardown() {
@@ -165,10 +170,10 @@ function phoneRole({ db, uid, ui: { $, el } }) {
     files.bufferedAmountLowThreshold = HIGH_WATER / 2;
     files.onopen = () => pump();
     files.onmessage = e => { try { const m = JSON.parse(e.data); if (m.t === 'ok') onSaved(m.id, m.ok); else if (m.t === 'dirs') onDirs(m); } catch (_) {} };
-    input.onopen = () => { if (pc !== p) return; clearTimeout(timer); unsubAnswer?.(); unsubAnswer = null; setState('open'); buildLive(); pump(); };
+    input.onopen = () => { if (pc !== p) return; clearTimeout(timer); unsubAnswer?.(); unsubAnswer = null; autoTries = 0; setState('open'); buildLive(); pump(); };
     input.onclose = () => { if (pc === p) { teardown(); setState('off', 'Connexion au PC perdue.'); } };
-    p.onconnectionstatechange = () => { if (p.connectionState === 'failed' && pc === p) { teardown(); setState('off', 'Le PC ne répond pas sur ce réseau.'); } };
-    timer = setTimeout(() => { if (pc === p && state === 'connecting') { teardown(); setState('off', 'Le PC est éteint, naelbar n\'a pas le lien téléphone activé, ou vous n\'êtes pas sur le même Wi-Fi.'); } }, OPEN_TIMEOUT);
+    p.onconnectionstatechange = () => { if (p.connectionState === 'failed' && pc === p) { teardown(); setState('off', 'Le PC ne répond pas sur ce réseau.'); retrySoon(); } };
+    timer = setTimeout(() => { if (pc === p && state === 'connecting') { teardown(); setState('off', 'Le PC est éteint, naelbar n\'a pas le lien téléphone activé, ou vous n\'êtes pas sur le même Wi-Fi.'); retrySoon(); } }, OPEN_TIMEOUT);
     try {
       await p.setLocalDescription(await p.createOffer());
       await gathered(p);

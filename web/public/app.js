@@ -1,8 +1,8 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { initializeAuth, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, getDoc, getDocs, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { startPc } from './pc.js?v=17';
-import { startMusic } from './music.js?v=17';
+import { startPc } from './pc.js?v=18';
+import { startMusic } from './music.js?v=18';
 
 const app = initializeApp({
   apiKey: 'AIzaSyBvW_D77a2k3moCWtZMEREDh9dFdGXG0mM',
@@ -398,6 +398,16 @@ onAuthStateChanged(auth, u => {
   $('login').hidden = !!u; $('app').hidden = !u;
   unsubs.forEach(f => f()); unsubs = [];
   events = []; notes = []; courses = []; styles = [];
+  // Page du lien téléphone sur le PC : sans compte, le téléphone ne trouve
+  // jamais le PC. Un raté au démarrage se rattrape en rechargeant une fois ;
+  // sinon naelbar est prévenu et demande de se reconnecter.
+  if (PC_MODE) {
+    try {
+      if (u) sessionStorage.removeItem('nb.pcRetry');
+      else if (!sessionStorage.getItem('nb.pcRetry')) { sessionStorage.setItem('nb.pcRetry', '1'); setTimeout(() => location.reload(), 5000); }
+      else window.chrome?.webview?.postMessage({ naelbarAuth: false });
+    } catch (_) {}
+  }
   if (u && !DESKTOP_APP) {
     if (!PC_MODE) { listen(); render(); if (!music) music = startMusic({ db, uid: u.uid, ui: { $, el } }); }
     if (!pcStarted) { pcStarted = true; startPc({ db, uid: u.uid, pcMode: PC_MODE, log: nlog, ui: { $, el } }); }

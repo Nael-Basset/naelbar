@@ -296,6 +296,13 @@ unsafe fn on_web_message(webview: &ICoreWebView2, args: &ICoreWebView2WebMessage
         on_file(webview, f);
     } else if let Some(d) = v.get("naelbarDirs") {
         on_dirs(webview, d);
+    } else if v.get("naelbarAuth").and_then(Value::as_bool) == Some(false) {
+        // The session is gone from this PC: say so, instead of letting the
+        // phone look for a PC that never answers.
+        if crate::agendasync::signed_in() != Some(false) {
+            crate::agendasync::remember_account(false);
+            super::tell_island_signed_out();
+        }
     } else if v.get("naelbarYtm").is_some() {
         // The page is signed in and listening: it asks for the room, which
         // otherwise only arrives when the extension opens a new one.

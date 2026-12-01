@@ -47,6 +47,19 @@ pub fn reload_link() {
     }
 }
 
+/// Posted to the island when the phone link found the account signed out.
+pub const WM_LINK_SIGNED_OUT: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 74;
+
+pub fn tell_island_signed_out() {
+    use windows::Win32::Foundation::{LPARAM, WPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, PostMessageW};
+    unsafe {
+        if let Ok(h) = FindWindowW(windows::core::w!("naelbar.window"), windows::core::w!("naelbar control")) {
+            let _ = PostMessageW(Some(h), WM_LINK_SIGNED_OUT, WPARAM(0), LPARAM(0));
+        }
+    }
+}
+
 /// Keeps the room of the YouTube Music remote and tells the helper, which
 /// files it in the account for the phone's Music tab.
 pub fn share_ytm_room(room: &str) {

@@ -282,7 +282,7 @@ fn account_path() -> Option<PathBuf> {
     std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("naelbar").join("agenda-account"))
 }
 
-fn remember_account(signed_in: bool) {
+pub(crate) fn remember_account(signed_in: bool) {
     let changed = self::signed_in() != Some(signed_in);
     if let Some(p) = account_path() {
         let _ = std::fs::create_dir_all(p.parent().unwrap_or(&p));

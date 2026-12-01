@@ -1,5 +1,5 @@
-const C = 'naelbar-v17';
-const FILES = ['./', 'index.html', 'app.js?v=17', 'pc.js?v=17', 'music.js?v=17', 'style.css?v=17', 'icon.svg', 'icon-192.png', 'manifest.webmanifest'];
+const C = 'naelbar-v18';
+const FILES = ['./', 'index.html', 'app.js?v=18', 'pc.js?v=18', 'music.js?v=18', 'style.css?v=18', 'icon.svg', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
